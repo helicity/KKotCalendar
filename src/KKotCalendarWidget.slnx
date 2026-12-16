@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/KKotCalendarWidget/">
+    <Project Path="KKotCalendarWidget/KKotCalendarWidget.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/Tests.csproj" />
+  </Folder>
+</Solution>

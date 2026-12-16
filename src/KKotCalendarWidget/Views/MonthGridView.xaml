@@ -1,0 +1,171 @@
+<UserControl x:Class="KKotCalendarWidget.Views.MonthGridView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:models="clr-namespace:KKotCalendarWidget.Models"
+             xmlns:vm="clr-namespace:KKotCalendarWidget.ViewModels"
+             mc:Ignorable="d"
+             Background="Transparent"
+             d:DataContext="{d:DesignInstance Type=vm:MonthGridViewModel}">
+    <UserControl.Resources>
+        <DropShadowEffect x:Key="TextContrastShadow"
+                          ShadowDepth="1"
+                          BlurRadius="3"
+                          Opacity="0.9"
+                          Color="#000000" />
+    </UserControl.Resources>
+
+    <Grid Background="Transparent">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="26" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Day-of-week header -->
+        <ItemsControl Grid.Row="0" ItemsSource="{Binding DayHeaders}" Background="Transparent">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Rows="1" Columns="7" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type vm:DayHeaderItem}">
+                    <Border Background="Transparent"
+                            BorderBrush="#FFD3D3D3"
+                            BorderThickness="1"
+                            Margin="1"
+                            Padding="4,2">
+                        <TextBlock Text="{Binding Title}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   FontSize="12"
+                                   FontWeight="Bold"
+                                   Effect="{StaticResource TextContrastShadow}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="#FFFFFF" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsSunday}" Value="True">
+                                            <Setter Property="Foreground" Value="#FCA5A5" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsSaturday}" Value="True">
+                                            <Setter Property="Foreground" Value="#93C5FD" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- Dynamic row-count calendar grid (100% transparent interior, 1px light-gray border on every date cell) -->
+        <ItemsControl x:Name="DayCellsItemsControl"
+                      Grid.Row="1"
+                      ItemsSource="{Binding DayCells}"
+                      Background="Transparent">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Rows="{Binding VisibleRowCount}" Columns="7" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type models:DayCellModel}">
+                    <Border Margin="1"
+                            Padding="5,4"
+                            BorderBrush="#FFD3D3D3"
+                            BorderThickness="1"
+                            Background="Transparent"
+                            Tag="{Binding}">
+                        <Grid Background="Transparent">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <!-- Day number -->
+                            <Grid Grid.Row="0" Margin="0,0,0,2" Background="Transparent">
+                                <Border Width="22"
+                                        Height="22"
+                                        CornerRadius="11"
+                                        HorizontalAlignment="Left">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="Transparent" />
+                                            <Setter Property="BorderBrush" Value="Transparent" />
+                                            <Setter Property="BorderThickness" Value="0" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsToday}" Value="True">
+                                                    <Setter Property="Background" Value="#FF6366F1" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{Binding DayNumber}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               FontSize="12"
+                                               FontWeight="Bold"
+                                               Effect="{StaticResource TextContrastShadow}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="#FFFFFF" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsSunday}" Value="True">
+                                                        <Setter Property="Foreground" Value="#FCA5A5" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsSaturday}" Value="True">
+                                                        <Setter Property="Foreground" Value="#93C5FD" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsCurrentMonth}" Value="False">
+                                                        <Setter Property="Foreground" Value="#94A3B8" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsToday}" Value="True">
+                                                        <Setter Property="Foreground" Value="#FFFFFF" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Border>
+                            </Grid>
+
+                            <!-- Events list -->
+                            <ItemsControl Grid.Row="1" ItemsSource="{Binding Events}" Background="Transparent">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type models:CalendarEventItem}">
+                                        <Border Margin="0,1.5,0,0"
+                                                Padding="4,1"
+                                                Background="Transparent"
+                                                BorderThickness="2,0,0,0"
+                                                Tag="{Binding}">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="BorderBrush" Value="#FF818CF8" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsPendingSync}" Value="True">
+                                                            <Setter Property="BorderBrush" Value="#FFFBBF24" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock Text="{Binding DisplayText}"
+                                                       Foreground="#FFFFFF"
+                                                       FontSize="11"
+                                                       FontWeight="SemiBold"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Effect="{StaticResource TextContrastShadow}"
+                                                       MaxHeight="16" />
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </Grid>
+</UserControl>
